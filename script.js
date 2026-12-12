@@ -5,7 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterButtons = document.querySelectorAll('nav[aria-label="Фильтры задач"] button');
   const tasksLeft = document.getElementById('tasks-left');
 
+  const STORAGE_KEY = 'todo-tasks';
+
   let currentFilter = 'all';
+  let tasks = loadTasks();
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -31,31 +34,78 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  function loadTasks() {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveTasks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+
   function addTask() {
     const text = input.value.trim();
     if (text === '') {
       return;
     }
 
+    const task = {
+      id: Date.now().toString(),
+      text: text,
+      completed: false
+    };
+
+    tasks.push(task);
+    saveTasks();
+
+    renderTask(task);
+
+    applyFilter();
+    updateCounter();
+
+    input.value = '';
+    input.focus();
+  }
+
+  function renderTask(task) {
     const li = document.createElement('li');
+    li.dataset.id = task.id;
+
+    if (task.completed) {
+      li.classList.add('completed');
+    }
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
+    checkbox.checked = task.completed;
 
     checkbox.addEventListener('change', () => {
-      li.classList.toggle('completed', checkbox.checked);
+      task.completed = checkbox.checked;
+      li.classList.toggle('completed', task.completed);
+      saveTasks();
       applyFilter();
       updateCounter();
     });
 
     const span = document.createElement('span');
-    span.textContent = text;
+    span.textContent = task.text;
 
     const deleteBtn = document.createElement('button');
     deleteBtn.type = 'button';
     deleteBtn.textContent = 'Удалить';
 
     deleteBtn.addEventListener('click', () => {
+      tasks = tasks.filter((t) => t.id !== task.id);
+      saveTasks();
       li.remove();
       applyFilter();
       updateCounter();
@@ -65,18 +115,12 @@ document.addEventListener('DOMContentLoaded', () => {
     li.appendChild(span);
     li.appendChild(deleteBtn);
     taskList.appendChild(li);
-
-    applyFilter();
-    updateCounter();
-
-    input.value = '';
-    input.focus();
   }
 
   function applyFilter() {
-    const tasks = taskList.querySelectorAll('li');
+    const items = taskList.querySelectorAll('li');
 
-    tasks.forEach((li) => {
+    items.forEach((li) => {
       const isCompleted = li.classList.contains('completed');
 
       if (currentFilter === 'all') {
@@ -90,23 +134,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateCounter() {
-    const tasks = taskList.querySelectorAll('li');
-    let activeCount = 0;
-
-    tasks.forEach((li) => {
-      if (!li.classList.contains('completed')) {
-        activeCount++;
-      }
-    });
-
+    const activeCount = tasks.filter((t) => !t.completed).length;
     tasksLeft.textContent = activeCount;
   }
 
-  filterButtons.forEach((btn) => {
-    if (btn.textContent.trim() === 'Все') {
-      btn.classList.add('active');
-    }
-  });
+  function init() {
+    filterButtons.forEach((btn) => {
+      if (btn.textContent.trim() === 'Все') {
+        btn.classList.add('active');
+      }
+    });
 
-  updateCounter();
+    tasks.forEach((task) => renderTask(task));
+
+    applyFilter();
+    updateCounter();
+  }
+
+  init();
 });
