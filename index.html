@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do лист</title>
+</head>
+<body>
+
+  <header>
+    <h1>Мой To-Do лист</h1>
+  </header>
+
+  <main>
+
+    <section aria-label="Добавление новой задачи">
+      <form action="#" method="post">
+        <label for="new-task">Новая задача</label>
+        <input
+          type="text"
+          id="new-task"
+          name="new-task"
+          placeholder="Введите задачу..."
+          autocomplete="off"
+        >
+        <button type="submit">Добавить</button>
+      </form>
+    </section>
+
+    <nav aria-label="Фильтры задач">
+      <button type="button">Все</button>
+      <button type="button">Активные</button>
+      <button type="button">Готовые</button>
+    </nav>
+
+    <section aria-label="Список задач">
+      <ul id="task-list"></ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Осталось задач: <span id="tasks-left">0</span></p>
+  </footer>
+
+</body>
+</html>
