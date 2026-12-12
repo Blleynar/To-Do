@@ -16,6 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const li = document.createElement('li');
 
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+
+    checkbox.addEventListener('change', () => {
+      li.classList.toggle('completed', checkbox.checked);
+    });
+
     const span = document.createElement('span');
     span.textContent = text;
 
@@ -27,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
       li.remove();
     });
 
+    li.appendChild(checkbox);
     li.appendChild(span);
     li.appendChild(deleteBtn);
     taskList.appendChild(li);
