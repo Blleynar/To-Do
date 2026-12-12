@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('new-task');
   const taskList = document.getElementById('task-list');
   const filterButtons = document.querySelectorAll('nav[aria-label="Фильтры задач"] button');
+  const tasksLeft = document.getElementById('tasks-left');
 
   let currentFilter = 'all';
 
@@ -44,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     checkbox.addEventListener('change', () => {
       li.classList.toggle('completed', checkbox.checked);
       applyFilter();
+      updateCounter();
     });
 
     const span = document.createElement('span');
@@ -56,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     deleteBtn.addEventListener('click', () => {
       li.remove();
       applyFilter();
+      updateCounter();
     });
 
     li.appendChild(checkbox);
@@ -64,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     taskList.appendChild(li);
 
     applyFilter();
+    updateCounter();
 
     input.value = '';
     input.focus();
@@ -84,10 +88,25 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-  
+
+  function updateCounter() {
+    const tasks = taskList.querySelectorAll('li');
+    let activeCount = 0;
+
+    tasks.forEach((li) => {
+      if (!li.classList.contains('completed')) {
+        activeCount++;
+      }
+    });
+
+    tasksLeft.textContent = activeCount;
+  }
+
   filterButtons.forEach((btn) => {
     if (btn.textContent.trim() === 'Все') {
       btn.classList.add('active');
     }
   });
+
+  updateCounter();
 });
